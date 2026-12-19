@@ -1,0 +1,173 @@
+{
+  "_label": "Prototipo Funcional / Benchmark Interno — Laboratorio GEPI · Datos sintéticos",
+  "_formato": "Montos como texto (nunca float). 'ref' y las claves de factura se completan con un sufijo único por corrida. Pagadores: customer = el cliente de las facturas, other = un tercero, unknown = sin vínculo, bad_cuit = CUIT con dígito verificador mal.",
+  "cases": [
+    {
+      "id": "exacto_1_1",
+      "description": "Referencia fuerte + monto exacto",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "payment": {"amount": "1000.00", "ref": "A"},
+      "expect": {"status": "AUTO_MATCHED", "rule": "exact_1_1", "score": "100", "open": {"A": "0.00"}, "credit": "0.00"}
+    },
+    {
+      "id": "redondeo_dentro_de_tolerancia",
+      "description": "Paga $0,50 de menos: lo cubre la tolerancia de $0,99 y la factura queda cerrada",
+      "invoices": [{"key": "A", "amount": "1000.50", "ref": "A"}],
+      "payment": {"amount": "1000.00", "ref": "A"},
+      "expect": {"status": "AUTO_MATCHED", "rule": "rounding_tolerance", "open": {"A": "0.00"}, "credit": "0.00"}
+    },
+    {
+      "id": "redondeo_a_favor",
+      "description": "Paga $0,40 de más: cierra la factura y el excedente queda como saldo a favor",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "payment": {"amount": "1000.40", "ref": "A"},
+      "expect": {"status": "AUTO_MATCHED", "rule": "rounding_tolerance", "open": {"A": "0.00"}, "credit": "0.40"}
+    },
+    {
+      "id": "fuera_de_tolerancia_parcial",
+      "description": "Falta $1,00: supera la tolerancia, imputación parcial",
+      "invoices": [{"key": "A", "amount": "1001.00", "ref": "A"}],
+      "payment": {"amount": "1000.00", "ref": "A"},
+      "expect": {"status": "PARTIAL_MATCH", "rule": "partial_reference", "open": {"A": "1.00"}, "credit": "0.00"}
+    },
+    {
+      "id": "pago_de_mas_con_saldo_a_favor",
+      "description": "Paga $200 de más sobre la factura referenciada",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "payment": {"amount": "1200.00", "ref": "A"},
+      "expect": {"status": "PARTIAL_MATCH", "rule": "partial_reference", "open": {"A": "0.00"}, "credit": "200.00"}
+    },
+    {
+      "id": "usd_sin_tolerancia",
+      "description": "En USD la tolerancia es 0: falta un centavo y queda parcial",
+      "invoices": [{"key": "A", "amount": "100.00", "ref": "A", "currency": "USD"}],
+      "payment": {"amount": "99.99", "ref": "A", "currency": "USD"},
+      "expect": {"status": "PARTIAL_MATCH", "rule": "partial_reference", "open": {"A": "0.01"}}
+    },
+    {
+      "id": "retencion_con_certificado",
+      "description": "Paga neto de una retención de $30 respaldada por certificado",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "certificates": [{"invoice": "A", "amount": "30.00"}],
+      "payment": {"amount": "970.00", "ref": "A"},
+      "expect": {"status": "AUTO_MATCHED", "rule": "withholding_or_fee", "open": {"A": "0.00"}, "certificates_linked": true}
+    },
+    {
+      "id": "retencion_sin_certificado",
+      "description": "Falta $30 sin certificado: no se inventa la explicación, queda parcial",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "payment": {"amount": "970.00", "ref": "A"},
+      "expect": {"status": "PARTIAL_MATCH", "rule": "partial_reference", "open": {"A": "30.00"}}
+    },
+    {
+      "id": "comision_de_liquidacion",
+      "description": "Liquidación neta: acredita $990 con $10 de comisión informada",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "payment": {"amount": "990.00", "fee": "10.00", "ref": "A"},
+      "expect": {"status": "AUTO_MATCHED", "rule": "withholding_or_fee", "open": {"A": "0.00"}}
+    },
+    {
+      "id": "uno_a_n_exacto",
+      "description": "Sin referencia: $750 = facturas de $500 + $250 del mismo cliente",
+      "invoices": [{"key": "A", "amount": "500.00"}, {"key": "B", "amount": "250.00"}, {"key": "C", "amount": "100.00"}],
+      "payment": {"amount": "750.00"},
+      "expect": {"status": "AUTO_MATCHED", "rule": "one_to_many", "score": "75", "open": {"A": "0.00", "B": "0.00", "C": "100.00"}}
+    },
+    {
+      "id": "uno_a_uno_por_monto",
+      "description": "Sin referencia: una sola factura del cliente coincide en monto",
+      "invoices": [{"key": "A", "amount": "500.00"}, {"key": "B", "amount": "320.00"}],
+      "payment": {"amount": "320.00"},
+      "expect": {"status": "AUTO_MATCHED", "rule": "one_to_one_amount", "score": "75", "open": {"A": "500.00", "B": "0.00"}}
+    },
+    {
+      "id": "combinacion_ambigua",
+      "description": "Dos facturas iguales de $500: no hay forma determinista de elegir",
+      "invoices": [{"key": "A", "amount": "500.00"}, {"key": "B", "amount": "500.00"}],
+      "payment": {"amount": "500.00"},
+      "expect": {"status": "MANUAL_REVIEW", "rule": "ambiguous_combination", "open": {"A": "500.00", "B": "500.00"}}
+    },
+    {
+      "id": "sin_combinacion_exacta",
+      "description": "Cliente conocido, pero ningún subconjunto suma el monto: cola manual con sugerencia FIFO",
+      "invoices": [{"key": "A", "amount": "500.00"}, {"key": "B", "amount": "300.00"}],
+      "payment": {"amount": "100.00"},
+      "expect": {"status": "MANUAL_REVIEW", "rule": "no_match", "open": {"A": "500.00", "B": "300.00"}, "proposal_total": "100.00"}
+    },
+    {
+      "id": "excede_limite_de_facturas",
+      "description": "16 facturas abiertas: supera el límite de 15 del solver exacto y pasa a revisión asistida",
+      "invoices": [{"key": "F", "amount": "100.00", "count": 16}],
+      "payment": {"amount": "250.00"},
+      "expect": {"status": "MANUAL_REVIEW", "rule": "one_to_many_over_limit", "proposal_total": "250.00"}
+    },
+    {
+      "id": "sin_cliente",
+      "description": "Pagador desconocido y sin referencia",
+      "invoices": [{"key": "A", "amount": "123.45"}],
+      "payment": {"amount": "123.45", "payer": "unknown"},
+      "expect": {"status": "MANUAL_REVIEW", "rule": "no_customer", "open": {"A": "123.45"}}
+    },
+    {
+      "id": "referencia_ambigua",
+      "description": "La misma referencia aparece en facturas de dos clientes",
+      "invoices": [{"key": "A", "amount": "100.00", "ref": "A"}, {"key": "B", "amount": "100.00", "ref": "A", "customer": "customer2"}],
+      "payment": {"amount": "100.00", "ref": "A", "payer": "unknown"},
+      "expect": {"status": "MANUAL_REVIEW", "rule": "ambiguous_reference", "open": {"A": "100.00", "B": "100.00"}}
+    },
+    {
+      "id": "pagador_autorizado",
+      "description": "Paga un tercero registrado como pagador autorizado del cliente",
+      "invoices": [{"key": "A", "amount": "800.00"}],
+      "payers": ["other"],
+      "payment": {"amount": "800.00", "payer": "other"},
+      "expect": {"status": "AUTO_MATCHED", "rule": "authorized_payer/one_to_one_amount", "score": "75", "open": {"A": "0.00"}}
+    },
+    {
+      "id": "pagador_autorizado_ambiguo",
+      "description": "El tercero es pagador autorizado de dos clientes",
+      "invoices": [{"key": "A", "amount": "800.00"}, {"key": "B", "amount": "800.00", "customer": "customer2"}],
+      "payers": ["other", "other@customer2"],
+      "payment": {"amount": "800.00", "payer": "other"},
+      "expect": {"status": "MANUAL_REVIEW", "rule": "ambiguous_authorized_payer", "open": {"A": "800.00", "B": "800.00"}}
+    },
+    {
+      "id": "cuit_pagador_invalido",
+      "description": "CUIT del pagador con dígito verificador mal",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "payment": {"amount": "1000.00", "ref": "A", "payer": "bad_cuit"},
+      "expect": {"status": "FLAGGED_SUSPICIOUS", "rule": "integrity_identifier", "open": {"A": "1000.00"}}
+    },
+    {
+      "id": "fecha_implausible",
+      "description": "Operación de hace dos años",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "payment": {"amount": "1000.00", "ref": "A", "days_ago": 730},
+      "expect": {"status": "OBSERVED", "rule": "integrity_date", "open": {"A": "1000.00"}}
+    },
+    {
+      "id": "comprobante_sin_acreditacion",
+      "description": "Un comprobante coincide exacto pero no es prueba de cobro: no imputa",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "payment": {"amount": "1000.00", "ref": "A", "origin": "receipt_only"},
+      "expect": {"status": "PENDING_ACCREDITATION", "rule": "exact_1_1", "open": {"A": "1000.00"}, "status_if_accredited": "AUTO_MATCHED"}
+    },
+    {
+      "id": "comprobante_ya_acreditado",
+      "description": "Llega el comprobante de una operación que ya entró verificada (mismo COELSA ID)",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "twin": {"origin": "api_verified", "status": "AUTO_MATCHED"},
+      "payment": {"amount": "1000.00", "ref": "A", "origin": "receipt_only"},
+      "expect": {"status": "DUPLICATE", "rule": "duplicate_of_verified_payment", "open": {"A": "1000.00"}}
+    },
+    {
+      "id": "comprobante_con_monto_distinto",
+      "description": "El comprobante dice $1.000 pero lo acreditado fueron $950: queda enlazado y además se avisa la diferencia",
+      "invoices": [{"key": "A", "amount": "1000.00", "ref": "A"}],
+      "twin": {"origin": "api_verified", "status": "PARTIAL_MATCH", "amount": "950.00"},
+      "payment": {"amount": "1000.00", "ref": "A", "origin": "receipt_only"},
+      "expect": {"status": "DUPLICATE", "rule": "duplicate_of_verified_payment", "open": {"A": "1000.00"},
+                 "exception": "receipt_amount_mismatch"}
+    }
+  ]
+}

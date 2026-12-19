@@ -1,0 +1,3 @@
+# Los scripts que corren dentro de los contenedores necesitan LF aunque se editen en Windows.
+*.sh text eol=lf
+*.sql text eol=lf

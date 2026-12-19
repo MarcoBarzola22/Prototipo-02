@@ -1,0 +1,5 @@
+# El build de la API solo necesita su código y las migraciones.
+*
+!api/
+!db/migrations/
+**/__pycache__

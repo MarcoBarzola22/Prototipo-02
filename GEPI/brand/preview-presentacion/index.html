@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEPI · Pruebas de presentación del logo</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;background:#E8E8E4;color:#141413}
+  header.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid #d6d6d1}
+  header.top h1{font-size:15px;margin:0 auto 0 0}
+  button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #141413;border-radius:6px;padding:7px 13px;background:#fff;color:#141413}
+  button:hover{background:#f0f0ec}
+  button.primary{background:#141413;color:#fff}
+  button.primary:hover{background:#2c2c2a}
+  button[aria-pressed="true"]{background:#2E6FBA;border-color:#2E6FBA;color:#fff}
+  button:focus-visible{outline:2px solid #2E6FBA;outline-offset:2px}
+  .seg{display:inline-flex}
+  .seg button{border-radius:0;margin-left:-1px}
+  .seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+  .seg button:last-child{border-radius:0 6px 6px 0}
+  .note{margin:12px 24px 0;padding:9px 12px;border-radius:6px;background:#FFF4D6;border:1px solid #E8D28A;font-size:12.5px;display:none}
+  .legend{display:none;flex-wrap:wrap;gap:14px;margin:12px 24px 0;font-size:12.5px}
+  .debug .legend{display:flex}
+  .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+
+  main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,580px),1fr));gap:20px;padding:20px 24px 40px;max-width:1440px;margin:0 auto}
+  .group-title{grid-column:1/-1;margin:8px 0 -6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b6b66}
+  .card{background:#fff;border:1px solid #d9d9d4;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .card.proposal{border-color:#2E6FBA}
+  .card>header{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:14px 16px 12px}
+  .card h2{margin:0 0 3px;font-size:15px}
+  .card h2 small{color:#8a8a84;font-weight:500;margin-right:6px}
+  .card h2 .pill{font-size:10.5px;font-weight:600;color:#2E6FBA;border:1px solid #2E6FBA;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  .card p{margin:0;color:#5a5a55;font-size:12.5px;max-width:56ch}
+  .meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;font-size:11.5px;color:#7a7a74;font-variant-numeric:tabular-nums}
+  .meta b{color:#141413}
+  .stage{position:relative;display:grid;place-items:center;min-height:230px;padding:40px 30px;overflow:hidden}
+  .stage.light{background:#F7F7F5;color:#141413}
+  .stage.dark{background:#141413;color:#fff}
+  .lbl{position:absolute;left:12px;top:9px;font-size:10.5px;letter-spacing:.06em;opacity:.45}
+  svg.logo{display:block;width:100%;max-width:440px;height:auto;overflow:visible}
+  .card footer{padding:9px 16px;font-size:11.5px;color:#7a7a74;border-top:1px solid #ecece8;font-variant-numeric:tabular-nums}
+
+  .logo g{transform-box:fill-box;transform-origin:50% 50%}
+  .ghost{display:none}
+  .debug .ghost{display:inline}
+  .debug .piece path{fill-opacity:.55;stroke:currentColor;stroke-width:1.25;vector-effect:non-scaling-stroke}
+  .debug .marco{color:#C8553D}
+  .debug .llave{color:#2E6FBA}
+  .debug .L{color:#3A8F5C}
+  .debug .s{color:#B08A2E}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>GEPI · Pruebas de presentación</h1>
+  <div class="seg" id="speed">
+    <button data-k="1" aria-pressed="true">1×</button>
+    <button data-k="2" aria-pressed="false">0.5×</button>
+    <button data-k="4" aria-pressed="false">0.25×</button>
+  </div>
+  <button id="debug" aria-pressed="false">Debug / contornos</button>
+  <button id="rm" aria-pressed="false">Probar reduced-motion</button>
+  <button class="primary" id="replayAll">↻ Replay All</button>
+</header>
+<p class="note" id="osnote">Windows tiene los “Efectos de animación” desactivados (<code>prefers-reduced-motion: reduce</code>). Esta página <b>no</b> lo aplica automáticamente; usa “Probar reduced-motion” para verlo.</p>
+<div class="legend">
+  <span style="--c:#C8553D">Marco (C exterior / “mandíbula”)</span><span style="--c:#2E6FBA">Llave (G + lomo + remate)</span>
+  <span style="--c:#3A8F5C">E · P · I</span><span style="--c:#B08A2E">SOFTWARE</span>
+  <span style="--c:transparent;outline:1px dashed #E0245E">Contorno original (referencia)</span>
+</div>
+
+<main id="main">
+  <h3 class="group-title">Variantes pedidas</h3>
+  <article class="card" data-v="atornillando">
+    <header>
+      <div><h2><small>A</small>Atornillando</h2>
+        <p>La G entra girando sobre su propio centro (−150° → 0°) como una pieza que se atornilla, frena y asienta con un leve ajuste final de escala. Luego entran EPI y SOFTWARE.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#0</b> · ≈1.2 s</span></div>
+    </header>
+    <div class="stage light"><span class="lbl">#F7F7F5</span></div>
+    <div class="stage dark"><span class="lbl">#141413</span></div>
+    <footer>0 marco · 60 G gira 150° (720 ms) · 780 asentada · 720 EPI · 800 SOFTWARE</footer>
+  </article>
+
+  <article class="card" data-v="ajustando">
+    <header>
+      <div><h2><small>B</small>Ajustando</h2>
+        <p>La G desliza desde la derecha en dos tiempos: una aproximación rápida, un instante de pausa y un último empujón corto con frenado firme, como cuando aprietas una mordaza. El marco acusa el ajuste.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#0</b> · ≈1.15 s</span></div>
+    </header>
+    <div class="stage light"><span class="lbl">#F7F7F5</span></div>
+    <div class="stage dark"><span class="lbl">#141413</span></div>
+    <footer>0 marco · 80 G aproxima 56u→5u · pausa · 700 ajuste final + golpe 2u · 660 EPI · 740 SOFTWARE</footer>
+  </article>
+
+  <article class="card" data-v="cayendo">
+    <header>
+      <div><h2><small>C</small>Cayendo</h2>
+        <p>La G cae desde arriba acelerando como por gravedad y frena seco al asentarse, sin rebote. En el impacto el marco baja 2u y vuelve. Luego aparecen EPI y SOFTWARE.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#0</b> · ≈1.1 s</span></div>
+    </header>
+    <div class="stage light"><span class="lbl">#F7F7F5</span></div>
+    <div class="stage dark"><span class="lbl">#141413</span></div>
+    <footer>0 marco · 100 G cae 110u (560 ms) · 660 impacto · 640 EPI · 720 SOFTWARE</footer>
+  </article>
+
+  <h3 class="group-title">Propuestas extra · “llave inglesa”</h3>
+  <article class="card proposal" data-v="inglesa">
+    <header>
+      <div><h2><small>D</small>Llave inglesa · apriete<span class="pill">propuesta</span></h2>
+        <p>El marco tiene forma de mandíbula de llave inglesa abierta y la G es la tuerca. La mandíbula se cierra sobre la G y luego todo el isotipo gira 22° para apretar, hasta quedar recto.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#0</b> · ≈1.2 s</span></div>
+    </header>
+    <div class="stage light"><span class="lbl">#F7F7F5</span></div>
+    <div class="stage dark"><span class="lbl">#141413</span></div>
+    <footer>0 G (tuerca) girada 22° · 60 mandíbula cierra 40u (360 ms) · 420 apriete 22°→0° (340 ms) · 720 EPI · 800 SOFTWARE</footer>
+  </article>
+
+  <article class="card proposal" data-v="trinquete">
+    <header>
+      <div><h2><small>E</small>Trinquete (llave de carraca)<span class="pill">propuesta</span></h2>
+        <p>El isotipo completo aprieta en 3 clics de 15° con paradas secas, como una llave de carraca: un giro corto, una parada, otro giro. Muy mecánico.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#0</b> · ≈1.1 s</span></div>
+    </header>
+    <div class="stage light"><span class="lbl">#F7F7F5</span></div>
+    <div class="stage dark"><span class="lbl">#141413</span></div>
+    <footer>120 clic 1 (−45°→−30°) · clic 2 (→−15°) · clic 3 (→0°) · 660 fijo · 640 EPI · 720 SOFTWARE</footer>
+  </article>
+</main>
+
+<script>
+/* ================= Geometría (kit-gepi6/svg/gepi-horizontal.svg) ================= */
+const ISO   = "M112 6 L226 52 L250 150 L231.53 185.53 L214 168 L214 128 L128 128 L128 154 L188 154 L188 190 L98 190 L64 156 L64 102 L98 68 L168 68 L190 90 L214 84 L178 44 L84 44 L40 88 L40 170 L84 214 L160 214 L195.63 249.63 L58 228 L6 112 Z";
+const MARCO = "M6 112 L112 6 L226 52 L234.33 86 L214 86 L214 84 L178 44 L84 44 L40 88 L40 170 L84 214 L160 214 L195.63 249.63 L58 228 Z";
+const LLAVE = "M214 84 L233.84 84 L250 150 L231.53 185.53 L214 168 L214 128 L128 128 L128 154 L188 154 L188 190 L98 190 L64 156 L64 102 L98 68 L168 68 L190 90 Z";
+const EPI = [
+  ["E","translate(282 36) scale(1.5)","M0 0 H70 V22 H22 V39 H60 V61 H22 V78 H70 V100 H0 Z"],
+  ["P","translate(411 36) scale(1.5)","M0 0 H72 V62 H22 V100 H0 Z M22 22 H50 V40 H22 Z"],
+  ["I","translate(543 36) scale(1.5)","M0 0 H22 V100 H0 Z"],
+];
+const SW = [
+  "M307.80 206.30 L282.30 206.30 L282.30 209.70 L307.80 209.70 Z M282.30 206.30 L282.30 218.20 L285.70 218.20 L285.70 206.30 Z M282.30 218.20 L307.80 218.20 L307.80 214.80 L282.30 214.80 Z M304.40 214.80 L304.40 226.70 L307.80 226.70 L307.80 214.80 Z M307.80 223.30 L282.30 223.30 L282.30 226.70 L307.80 226.70 Z",
+  "M320.57 209.70 L346.07 209.70 L346.07 206.30 L320.57 206.30 Z M342.67 206.30 L342.67 226.70 L346.07 226.70 L346.07 206.30 Z M346.07 223.30 L320.57 223.30 L320.57 226.70 L346.07 226.70 Z M323.97 226.70 L323.97 206.30 L320.57 206.30 L320.57 226.70 Z",
+  "M362.24 226.70 L362.24 206.30 L358.84 206.30 L358.84 226.70 Z M358.84 209.70 L384.34 209.70 L384.34 206.30 L358.84 206.30 Z M358.84 218.20 L379.24 218.20 L379.24 214.80 L358.84 214.80 Z",
+  "M397.11 209.70 L422.61 209.70 L422.61 206.30 L397.11 206.30 Z M408.16 206.30 L408.16 226.70 L411.56 226.70 L411.56 206.30 Z",
+  "M434.94 206.91 L441.52 227.14 L444.75 226.09 L438.18 205.86 Z M443.44 227.26 L450.39 212.27 L447.31 210.84 L440.35 225.83 Z M445.88 212.27 L452.83 227.26 L455.92 225.83 L448.96 210.84 Z M454.75 227.14 L461.33 206.91 L458.09 205.86 L451.52 226.09 Z",
+  "M475.86 227.35 L488.76 207.50 L485.91 205.65 L473.01 225.50 Z M484.06 207.50 L496.96 227.35 L499.81 225.50 L486.91 205.65 Z M477.91 220.75 L494.91 220.75 L494.91 217.35 L477.91 217.35 Z",
+  "M515.33 226.70 L515.33 206.30 L511.93 206.30 L511.93 226.70 Z M511.93 209.70 L537.43 209.70 L537.43 206.30 L511.93 206.30 Z M534.03 206.30 L534.03 218.20 L537.43 218.20 L537.43 206.30 Z M537.43 214.80 L511.93 214.80 L511.93 218.20 L537.43 218.20 Z M519.79 217.04 L536.27 227.34 L538.07 224.46 L521.59 214.16 Z",
+  "M575.70 206.30 L550.20 206.30 L550.20 209.70 L575.70 209.70 Z M550.20 206.30 L550.20 226.70 L553.60 226.70 L553.60 206.30 Z M550.20 226.70 L575.70 226.70 L575.70 223.30 L550.20 223.30 Z M550.20 218.20 L570.60 218.20 L570.60 214.80 L550.20 214.80 Z",
+];
+
+/* .iso agrupa marco + llave (sin atributo transform) para poder girar el isotipo entero (D, E) */
+const logoSVG = () => `<svg class="logo" viewBox="16 0 570 256" role="img" aria-label="GEPI Software">
+  <g class="iso">
+    <g class="piece marco"><path transform="translate(16 0)" d="${MARCO}" fill="currentColor"/></g>
+    <g class="piece llave"><path transform="translate(16 0)" d="${LLAVE}" fill="currentColor"/></g>
+  </g>
+  ${EPI.map(([n,t,d],i)=>`<g class="piece L ${n}" data-i="${i}"><path transform="${t}" d="${d}" fill="currentColor" fill-rule="evenodd"/></g>`).join("")}
+  <g class="sw">${SW.map((d,i)=>`<g class="piece s" data-i="${i}"><path d="${d}" fill="currentColor"/></g>`).join("")}</g>
+  <g class="ghost"><path transform="translate(16 0)" d="${ISO}" fill="none" stroke="#E0245E" stroke-width="1.5" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/></g>
+</svg>`;
+document.querySelectorAll(".stage").forEach(s=>s.insertAdjacentHTML("beforeend", logoSVG()));
+
+/* ================= Motor (Web Animations API) ================= */
+const E = {
+  out:  "cubic-bezier(.16,1,.3,1)",    // desaceleración limpia
+  firm: "cubic-bezier(.55,0,.1,1)",    // empuje firme, frenado seco
+  snap: "cubic-bezier(.7,0,.25,1)",    // golpe corto
+  grav: "cubic-bezier(.5,0,.9,.55)",   // aceleración tipo gravedad
+  ui:   "cubic-bezier(.2,0,0,1)",
+};
+let K = 1, RM = false;
+const q = (card, sel) => card.querySelectorAll(sel);
+
+function anim(card, sel, keyframes, dur, delay, easing, fill="backwards"){
+  q(card, sel).forEach(el=>{
+    const i = el.dataset.i != null ? +el.dataset.i : 0;
+    const d = typeof delay === "function" ? delay(i) : delay;
+    card._anims.push(el.animate(keyframes, {duration:dur*K, delay:d*K, easing, fill}));
+  });
+}
+
+/* Entrada común y fluida de EPI + SOFTWARE a partir del instante t (ms) */
+function wordmark(card, t){
+  anim(card, ".L", [{opacity:0, transform:"translateX(-14px)"},{opacity:1, transform:"translateX(0)"}], 340, i => t + i*50, E.out);
+  anim(card, ".s", [{opacity:0, transform:"translateY(6px)"},{opacity:1, transform:"translateY(0)"}], 280, i => t + 80 + i*18, E.out);
+}
+const fadeMarco = (card, dur=260) =>
+  anim(card, ".marco", [{opacity:0, transform:"scale(.98)"},{opacity:1, transform:"scale(1)"}], dur, 0, E.out);
+
+const VARIANTS = {
+  /* A · Atornillando */
+  atornillando(card){
+    fadeMarco(card);
+    anim(card, ".llave", [
+      {opacity:0, transform:"rotate(-150deg) scale(.9)", easing:"cubic-bezier(.25,.6,.3,1)"},
+      {opacity:1, offset:.18},
+      {transform:"rotate(-4deg) scale(1.015)", offset:.82, easing:"cubic-bezier(.4,0,.2,1)"},
+      {opacity:1, transform:"rotate(0deg) scale(1)"}], 720, 60, "linear");
+    wordmark(card, 720);
+  },
+
+  /* B · Ajustando */
+  ajustando(card){
+    fadeMarco(card, 240);
+    anim(card, ".llave", [
+      {opacity:0, transform:"translateX(56px)", easing:E.out},
+      {opacity:1, offset:.2},
+      {transform:"translateX(5px)", offset:.7},
+      {transform:"translateX(5px)", offset:.8, easing:E.snap},   // pausa breve
+      {opacity:1, transform:"translateX(0)"}], 620, 80, "linear");
+    anim(card, ".marco", [{transform:"translateX(0)"},{transform:"translateX(-2px)", offset:.3},{transform:"translateX(0)"}], 150, 700, "ease-out", "none");
+    wordmark(card, 660);
+  },
+
+  /* C · Cayendo */
+  cayendo(card){
+    fadeMarco(card, 240);
+    anim(card, ".llave", [
+      {opacity:0, transform:"translateY(-110px)", easing:E.grav},
+      {opacity:1, offset:.15},
+      {transform:"translateY(-5px)", offset:.88, easing:"cubic-bezier(.2,0,.4,1)"},
+      {opacity:1, transform:"translateY(0)"}], 560, 100, "linear");
+    anim(card, ".marco", [{transform:"translateY(0)"},{transform:"translateY(2px)", offset:.3},{transform:"translateY(0)"}], 170, 660, "ease-out", "none");
+    wordmark(card, 640);
+  },
+
+  /* D · Llave inglesa · apriete */
+  inglesa(card){
+    anim(card, ".llave", [{opacity:0},{opacity:1}], 200, 0, "linear");
+    anim(card, ".marco", [
+      {opacity:0, transform:"translateX(-40px)"},
+      {opacity:1, offset:.35},
+      {opacity:1, transform:"translateX(0)"}], 360, 60, E.firm);
+    anim(card, ".iso", [{transform:"rotate(22deg)"},{transform:"rotate(0deg)"}], 340, 420, "cubic-bezier(.6,0,.15,1)");
+    wordmark(card, 720);
+  },
+
+  /* E · Trinquete */
+  trinquete(card){
+    anim(card, ".iso", [{opacity:0},{opacity:1}], 180, 0, "linear");
+    anim(card, ".iso", [
+      {transform:"rotate(-45deg)", easing:E.snap},
+      {transform:"rotate(-30deg)", offset:.185},
+      {transform:"rotate(-30deg)", offset:.333, easing:E.snap},
+      {transform:"rotate(-15deg)", offset:.518},
+      {transform:"rotate(-15deg)", offset:.667, easing:E.snap},
+      {transform:"rotate(0deg)",   offset:.852},
+      {transform:"rotate(0deg)"}], 540, 120, "linear");
+    wordmark(card, 640);
+  },
+};
+
+/* reduced-motion (solo con el botón): fundido único, sin desplazamientos ni giros */
+function reduced(card){
+  anim(card, ".piece", [{opacity:0},{opacity:1}], 250, 0, "linear");
+}
+
+function replay(card){
+  (card._anims || []).forEach(a=>a.cancel());     // 1) cancelar todo → estado base real
+  card._anims = [];
+  card._n = (card._n || 0) + 1;
+  card.querySelector(".count").textContent = "#" + card._n;
+  (RM ? reduced : VARIANTS[card.dataset.v])(card); // 2) animaciones nuevas desde cero
+}
+
+/* ================= Controles ================= */
+const cards = [...document.querySelectorAll(".card")];
+const replayAll = () => cards.forEach(replay);
+cards.forEach(c=>c.querySelector(".replay").addEventListener("click",()=>replay(c)));
+document.getElementById("replayAll").onclick = replayAll;
+document.querySelectorAll("#speed button").forEach(b=>b.onclick=()=>{
+  K = +b.dataset.k;
+  document.querySelectorAll("#speed button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  replayAll();
+});
+document.getElementById("debug").onclick = e=>{
+  e.currentTarget.setAttribute("aria-pressed", document.body.classList.toggle("debug"));
+};
+document.getElementById("rm").onclick = e=>{
+  RM = !RM;
+  e.currentTarget.setAttribute("aria-pressed", RM);
+  replayAll();
+};
+// La preferencia del sistema solo se INFORMA; nunca se aplica sola.
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("osnote").style.display = "block";
+
+replayAll(); // autoplay
+</script>
+</body>
+</html>

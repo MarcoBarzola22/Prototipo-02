@@ -1,0 +1,23 @@
+/* GEPI · Paletas aprobadas para <gepi-logo>
+   Uso: pon la clase en el contenedor (o en el propio <gepi-logo>).
+     <section class="gepi-pal-8"> <gepi-logo variant="encastre"></gepi-logo> </section>
+   Cada clase define:
+     --gepi-bg        fondo recomendado
+     --gepi-ink       polígono, G y EPI
+     --gepi-software  SOFTWARE
+   y aplica background-color + color en el contenedor. */
+
+.gepi-pal-8  { --gepi-bg:#F6F5F0; --gepi-ink:#0F2537; --gepi-software:#4A6072; } /* Marfil Suave + Azul Marino Acero + Gris Pizarra */
+.gepi-pal-9  { --gepi-bg:#F2F4F3; --gepi-ink:#0E2A22; --gepi-software:#46635A; } /* Gris Perla + Verde Bosque / Esmeralda Oscuro */
+.gepi-pal-10 { --gepi-bg:#EFECE6; --gepi-ink:#241B15; --gepi-software:#6E5D53; } /* Arena Cálida + Espresso / Marrón Profundo */
+.gepi-pal-11 { --gepi-bg:#F7F6F2; --gepi-ink:#C83E00; --gepi-software:#7A2600; } /* Papel Claro + Bermellón Monocromo */
+.gepi-pal-12 { --gepi-bg:#0A192F; --gepi-ink:#F8FAFC; --gepi-software:#64B5F6; } /* Azul Eléctrico Profundo + Blanco + Cian Apagado */
+.gepi-pal-13 { --gepi-bg:#F3F4F6; --gepi-ink:#1E1B4B; --gepi-software:#141413; } /* Gris Claro Neutro + Índigo Oscuro + Carbón */
+.gepi-pal-14 { --gepi-bg:#F5EFEA; --gepi-ink:#9A3412; --gepi-software:#141413; } /* Terracota / Óxido + Crema + Carbón */
+.gepi-pal-16 { --gepi-bg:#123A63; --gepi-ink:#F4F7FA; --gepi-software:#A9C1DA; } /* Cianotipo (azul de plano) + Blanco técnico */
+
+.gepi-pal-8, .gepi-pal-9, .gepi-pal-10, .gepi-pal-11,
+.gepi-pal-12, .gepi-pal-13, .gepi-pal-14, .gepi-pal-16 {
+  background-color: var(--gepi-bg);
+  color: var(--gepi-ink);
+}

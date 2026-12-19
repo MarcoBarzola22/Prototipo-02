@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&lt;gepi-logo&gt; · demo del componente</title>
+<script src="gepi-logo.js"></script>
+<link rel="stylesheet" href="gepi-paletas.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;background:#E8E8E4;color:#141413}
+  header.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 24px;background:#fff;border-bottom:1px solid #d6d6d1}
+  header.top h1{font-size:15px;margin:0 auto 0 0}
+  header.top h1 code{font-size:14px}
+  button{font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #141413;border-radius:6px;padding:7px 13px;background:#fff;color:#141413}
+  button:hover{background:#f0f0ec}
+  button.primary{background:#141413;color:#fff}
+  button[aria-pressed="true"]{background:#2E6FBA;border-color:#2E6FBA;color:#fff}
+  button:focus-visible{outline:2px solid #2E6FBA;outline-offset:2px}
+  .seg{display:inline-flex}
+  .seg button{border-radius:0;margin-left:-1px}
+  .seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+  .seg button:last-child{border-radius:0 6px 6px 0}
+  main{max-width:1280px;margin:0 auto;padding:20px 24px 48px;display:grid;gap:20px}
+  .card{background:#fff;border:1px solid #d9d9d4;border-radius:10px;overflow:hidden}
+  .card>header{display:flex;gap:16px;justify-content:space-between;align-items:flex-start;padding:14px 16px 12px}
+  .card h2{margin:0 0 3px;font-size:15px}
+  .card p{margin:0;color:#5a5a55;font-size:12.5px;max-width:70ch}
+  .meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:11.5px;color:#7a7a74;flex-shrink:0;font-variant-numeric:tabular-nums}
+  .meta b{color:#141413}
+  .stages{display:grid;grid-template-columns:1fr 1fr}
+  @media (max-width:860px){.stages{grid-template-columns:1fr}}
+  .stage{position:relative;display:grid;place-items:center;padding:56px 32px;min-height:280px;overflow:hidden}
+  .stage.light{background:#F7F7F5;color:#141413}
+  .stage.dark{background:#141413;color:#fff}
+  .lbl{position:absolute;left:12px;top:9px;font-size:10.5px;letter-spacing:.06em;opacity:.45}
+  .stage gepi-logo{width:min(100%,460px)}
+  .navs{display:grid;grid-template-columns:1fr 1fr}
+  @media (max-width:860px){.navs{grid-template-columns:1fr}}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 22px}
+  .nav.light{background:#F7F7F5;color:#141413}
+  .nav.dark{background:#141413;color:#fff}
+  .nav gepi-logo{width:auto;height:52px}
+  .nav span{font-size:13px;opacity:.7;margin-left:20px}
+  pre{margin:0;padding:14px 16px;background:#141413;color:#e9e9e4;font:12.5px/1.6 ui-monospace,Consolas,monospace;overflow:auto}
+  .card footer{padding:9px 16px;font-size:11.5px;color:#7a7a74;border-top:1px solid #ecece8}
+
+  /* ---- barra de paletas ---- */
+  .palbar{position:sticky;top:57px;z-index:4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 24px;background:#F7F7F5;border-bottom:1px solid #d6d6d1;font-size:12.5px}
+  .palbar>span{color:#55554f;margin-right:4px}
+  .palbtn{display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 6px;font-weight:600;border-color:#c9c9c3}
+  .palbtn i{display:inline-block;width:22px;height:22px;border-radius:4px;border:1px solid rgba(0,0,0,.15);position:relative;overflow:hidden}
+  .palbtn i::after{content:"";position:absolute;inset:6px;border-radius:2px;background:var(--dot)}
+  .palbtn[aria-pressed="true"]{background:#141413;border-color:#141413;color:#fff}
+  .palname{margin-left:6px;color:#3b3b37;font-weight:600}
+  /* con paleta activa: un solo escenario por tarjeta, con los colores de la paleta */
+  .pal .stage.dark,.pal .nav.dark{display:none}
+  .pal .stages,.pal .navs{grid-template-columns:1fr}
+  .pal .stage.light,.pal .nav.light{background:var(--gepi-bg);color:var(--gepi-ink)}
+
+  /* ---- matriz variante × paletas ---- */
+  .matrix{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:#e2e2dd}
+  .cell{position:relative;display:grid;place-items:center;padding:34px 22px 26px;background:var(--gepi-bg,#F7F7F5);color:var(--gepi-ink,#141413);overflow:hidden}
+  .cell gepi-logo{width:min(100%,250px)}
+  .cell .lbl{opacity:.6}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><code>&lt;gepi-logo&gt;</code> · componente reutilizable</h1>
+  <div class="seg" id="speed">
+    <button data-s="1" aria-pressed="true">1×</button>
+    <button data-s="0.5" aria-pressed="false">0.5×</button>
+    <button data-s="0.25" aria-pressed="false">0.25×</button>
+  </div>
+  <button id="debug" aria-pressed="false">Debug / contornos</button>
+  <button id="respect" aria-pressed="false">Respetar reduced-motion del sistema</button>
+  <button class="primary" id="all">↻ Replay todo</button>
+</header>
+<div class="palbar" id="palbar"><span>Paleta</span></div>
+
+<main>
+  <article class="card" data-group="matrix">
+    <header>
+      <div><h2>Comparar · una animación en todas las paletas aprobadas</h2>
+        <p>Elige la animación y mírala a la vez en la paleta original y en las 8 aprobadas (8 a 14 y 16).</p>
+        <p style="margin-top:8px"><select id="matrixVariant" style="font:inherit;font-size:12.5px;padding:4px 6px">
+          <option value="encastre">encastre</option><option value="trazado">trazado</option><option value="atornillando">atornillando</option>
+          <option value="inglesa">inglesa</option><option value="trinquete">trinquete</option></select></p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#1</b></span></div>
+    </header>
+    <div class="matrix" id="matrix"></div>
+  </article>
+
+  <article class="card" data-group="encastre">
+    <header>
+      <div><h2>01 · Encastre / Llave <small style="color:#8a8a84;font-weight:500">— variant="encastre" · ≈0.95 s</small></h2>
+        <p>La G entra 40u desde la derecha con empuje firme y frenado seco; al calzar (560 ms) el marco cede 2.5u. EPI se revela con un barrido corto y SOFTWARE entra letra a letra.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#1</b></span></div>
+    </header>
+    <div class="stages">
+      <div class="stage light"><span class="lbl">#F7F7F5</span><gepi-logo variant="encastre" motion="always"></gepi-logo></div>
+      <div class="stage dark"><span class="lbl">#141413</span><gepi-logo variant="encastre" motion="always"></gepi-logo></div>
+    </div>
+  </article>
+
+  <article class="card" data-group="trazado">
+    <header>
+      <div><h2>02 · Trazado arquitectónico <small style="color:#8a8a84;font-weight:500">— variant="trazado" · ≈0.98 s</small></h2>
+        <p>Guías de construcción tenues, contorno barrido como un plotter, relleno en diagonal a 45° (el ángulo del remate), EPI sube y SOFTWARE se barre.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#1</b></span></div>
+    </header>
+    <div class="stages">
+      <div class="stage light"><span class="lbl">#F7F7F5</span><gepi-logo variant="trazado" motion="always"></gepi-logo></div>
+      <div class="stage dark"><span class="lbl">#141413</span><gepi-logo variant="trazado" motion="always"></gepi-logo></div>
+    </div>
+  </article>
+
+  <article class="card" data-group="atornillando">
+    <header>
+      <div><h2>03 · Atornillando <small style="color:#8a8a84;font-weight:500">— variant="atornillando" · ≈1.1 s</small></h2>
+        <p>La G gira de −120° a 0° sobre su propio centro, como una pieza que se atornilla, y asienta con un ajuste mínimo de escala. Luego entran EPI y SOFTWARE.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#1</b></span></div>
+    </header>
+    <div class="stages">
+      <div class="stage light"><span class="lbl">#F7F7F5</span><gepi-logo variant="atornillando" motion="always"></gepi-logo></div>
+      <div class="stage dark"><span class="lbl">#141413</span><gepi-logo variant="atornillando" motion="always"></gepi-logo></div>
+    </div>
+  </article>
+
+  <article class="card" data-group="inglesa">
+    <header>
+      <div><h2>04 · Llave inglesa · apriete <small style="color:#8a8a84;font-weight:500">— variant="inglesa" · ≈1.1 s</small></h2>
+        <p>El marco actúa como la mandíbula de la llave y la G como la tuerca. La mandíbula se cierra 36u sobre la G y todo el isotipo aprieta girando de 18° a 0°.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#1</b></span></div>
+    </header>
+    <div class="stages">
+      <div class="stage light"><span class="lbl">#F7F7F5</span><gepi-logo variant="inglesa" motion="always"></gepi-logo></div>
+      <div class="stage dark"><span class="lbl">#141413</span><gepi-logo variant="inglesa" motion="always"></gepi-logo></div>
+    </div>
+  </article>
+
+  <article class="card" data-group="trinquete">
+    <header>
+      <div><h2>05 · Trinquete (llave de carraca) <small style="color:#8a8a84;font-weight:500">— variant="trinquete" · ≈1.05 s</small></h2>
+        <p>El isotipo completo aprieta en 3 clics de 15° con paradas secas, como una llave de carraca. Luego entran EPI y SOFTWARE.</p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#1</b></span></div>
+    </header>
+    <div class="stages">
+      <div class="stage light"><span class="lbl">#F7F7F5</span><gepi-logo variant="trinquete" motion="always"></gepi-logo></div>
+      <div class="stage dark"><span class="lbl">#141413</span><gepi-logo variant="trinquete" motion="always"></gepi-logo></div>
+    </div>
+  </article>
+
+  <article class="card" data-group="nav">
+    <header>
+      <div><h2>En contexto · navbar (52 px de alto)</h2>
+        <p>Mismo componente a tamaño de navbar. Cambia la variante para verla en contexto.</p>
+        <p style="margin-top:8px"><select id="navVariant" style="font:inherit;font-size:12.5px;padding:4px 6px">
+          <option value="encastre">encastre</option><option value="trazado">trazado</option><option value="atornillando">atornillando</option>
+          <option value="inglesa">inglesa</option><option value="trinquete">trinquete</option></select></p></div>
+      <div class="meta"><button class="replay">↻ Replay</button><span>Ejecución <b class="count">#1</b></span></div>
+    </header>
+    <div class="navs">
+      <div class="nav light"><gepi-logo variant="encastre" motion="always"></gepi-logo><div><span>Servicios</span><span>Proyectos</span><span>Contacto</span></div></div>
+      <div class="nav dark"><gepi-logo variant="encastre" motion="always"></gepi-logo><div><span>Servicios</span><span>Proyectos</span><span>Contacto</span></div></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <header><div><h2>Cómo usarlo</h2><p>Ver <code>README.md</code> para todos los atributos y la integración en React / Next.</p></div></header>
+<pre>&lt;script src="componente-logo-gepi/gepi-logo.js"&gt;&lt;/script&gt;
+
+&lt;!-- Hero: se anima al cargar --&gt;
+&lt;gepi-logo variant="encastre" style="width:420px; color:#141413"&gt;&lt;/gepi-logo&gt;
+
+&lt;!-- Se anima cuando entra en pantalla --&gt;
+&lt;gepi-logo variant="trazado" trigger="visible" style="width:360px"&gt;&lt;/gepi-logo&gt;
+
+&lt;script&gt;
+  document.querySelector('gepi-logo').play();   // replay manual (devuelve una Promise)
+&lt;/script&gt;</pre>
+    <footer>En esta demo los logos llevan <code>motion="always"</code> para que veas la animación aunque Windows tenga los efectos desactivados. En producción, omítelo: el componente respetará <code>prefers-reduced-motion</code> (fundido de 220 ms).</footer>
+  </article>
+</main>
+
+<script>
+/* ================= Paletas aprobadas (definidas en gepi-paletas.css) ================= */
+const PALETAS = [
+  {id:8,  name:"Marfil + Azul Marino Acero",      bg:"#F6F5F0", ink:"#0F2537", sw:"#4A6072"},
+  {id:9,  name:"Gris Perla + Verde Bosque",       bg:"#F2F4F3", ink:"#0E2A22", sw:"#46635A"},
+  {id:10, name:"Arena Cálida + Espresso",         bg:"#EFECE6", ink:"#241B15", sw:"#6E5D53"},
+  {id:11, name:"Papel + Bermellón Monocromo",     bg:"#F7F6F2", ink:"#C83E00", sw:"#7A2600"},
+  {id:12, name:"Azul Eléctrico Profundo + Cian",  bg:"#0A192F", ink:"#F8FAFC", sw:"#64B5F6"},
+  {id:13, name:"Gris Neutro + Índigo + Carbón",   bg:"#F3F4F6", ink:"#1E1B4B", sw:"#141413"},
+  {id:14, name:"Terracota + Crema + Carbón",      bg:"#F5EFEA", ink:"#9A3412", sw:"#141413"},
+  {id:16, name:"Cianotipo + Blanco técnico",      bg:"#123A63", ink:"#F4F7FA", sw:"#A9C1DA"},
+];
+
+/* Matriz: original + 8 paletas */
+document.getElementById("matrix").innerHTML =
+  `<div class="cell"><span class="lbl">Original · #F7F7F5 / #141413</span><gepi-logo variant="encastre" motion="always"></gepi-logo></div>` +
+  PALETAS.map(p=>`<div class="cell gepi-pal-${p.id}"><span class="lbl">${p.id} · ${p.name}</span><gepi-logo variant="encastre" motion="always"></gepi-logo></div>`).join("");
+document.getElementById("matrixVariant").onchange = e=>{
+  const card = e.target.closest(".card");
+  card.querySelectorAll("gepi-logo").forEach(l=>l.setAttribute("variant", e.target.value));
+  card.querySelector(".replay").click();
+};
+
+/* Barra de paletas: aplica la paleta a todas las tarjetas de variantes y a la navbar */
+const palbar = document.getElementById("palbar");
+palbar.insertAdjacentHTML("beforeend",
+  `<button class="palbtn" data-p="" aria-pressed="true" style="--dot:#141413"><i style="background:#F7F7F5"></i>Original</button>` +
+  PALETAS.map(p=>`<button class="palbtn" data-p="${p.id}" aria-pressed="false" title="${p.name} · fondo ${p.bg} · GEPI ${p.ink} · SOFTWARE ${p.sw}" style="--dot:${p.ink}"><i style="background:${p.bg}"></i>${p.id}</button>`).join("") +
+  `<span class="palname" id="palname">Claro #F7F7F5 + oscuro #141413</span>`);
+const targets = () => document.querySelectorAll(".card[data-group]:not([data-group=matrix]) :is(.stage.light,.nav.light)");
+palbar.addEventListener("click", e=>{
+  const b = e.target.closest(".palbtn"); if (!b) return;
+  palbar.querySelectorAll(".palbtn").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  const p = PALETAS.find(x=>String(x.id) === b.dataset.p);
+  targets().forEach(el=>{
+    el.className = el.className.replace(/\s*gepi-pal-\d+/g, "");
+    if (p) el.classList.add("gepi-pal-" + p.id);
+    const lbl = el.querySelector(".lbl");
+    if (lbl) lbl.textContent = p ? `Paleta ${p.id} · fondo ${p.bg} · GEPI ${p.ink} · SOFTWARE ${p.sw}` : "#F7F7F5";
+  });
+  document.body.classList.toggle("pal", !!p);
+  document.getElementById("palname").textContent = p ? `${p.id} · ${p.name}` : "Claro #F7F7F5 + oscuro #141413";
+  document.querySelectorAll(".card[data-group]:not([data-group=matrix]) .replay").forEach(r=>r.click());
+});
+
+const logos = () => [...document.querySelectorAll("gepi-logo")];
+document.querySelectorAll(".card[data-group]").forEach(card=>{
+  let n = 1;
+  card.querySelector(".replay").onclick = ()=>{
+    card.querySelectorAll("gepi-logo").forEach(l=>l.play());
+    card.querySelector(".count").textContent = "#" + (++n);
+  };
+});
+document.getElementById("navVariant").onchange = e=>{
+  const card = e.target.closest(".card");
+  card.querySelectorAll("gepi-logo").forEach(l=>l.setAttribute("variant", e.target.value));
+  card.querySelector(".replay").click();
+};
+document.getElementById("all").onclick = ()=>document.querySelectorAll(".card .replay").forEach(b=>b.click());
+document.querySelectorAll("#speed button").forEach(b=>b.onclick=()=>{
+  logos().forEach(l=>l.setAttribute("speed", b.dataset.s));
+  document.querySelectorAll("#speed button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+  document.getElementById("all").click();
+});
+document.getElementById("debug").onclick = e=>{
+  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  e.currentTarget.setAttribute("aria-pressed", on);
+  logos().forEach(l=>l.toggleAttribute("debug", on));
+};
+document.getElementById("respect").onclick = e=>{
+  const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+  e.currentTarget.setAttribute("aria-pressed", on);
+  logos().forEach(l=>on ? l.removeAttribute("motion") : l.setAttribute("motion","always"));
+  document.getElementById("all").click();
+};
+</script>
+</body>
+</html>

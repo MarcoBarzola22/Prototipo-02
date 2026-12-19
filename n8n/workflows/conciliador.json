@@ -1,0 +1,370 @@
+{
+  "id": "GepiConciliador1",
+  "name": "Conciliador (Laboratorio GEPI · Datos sintéticos)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "GepiErrHandler01",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0001",
+      "name": "Nota",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -260
+      ],
+      "parameters": {
+        "width": 620,
+        "height": 200,
+        "content": "## Prototipo Funcional / Benchmark Interno — Laboratorio GEPI · Datos sintéticos\nn8n solo orquesta: dispara la conciliación, avisa las excepciones y lleva la decisión humana a la API.\n**Nunca** decide un match, calcula montos ni escribe en tablas contables: eso lo hace FastAPI.\nURL y token de la API: variables `RECONCILIADOR_API_URL` y `RECONCILIADOR_API_TOKEN` (docker-compose)."
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0002",
+      "name": "Cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0011",
+      "name": "Ejecutar ahora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -120
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0003",
+      "name": "Conciliar cola (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RECONCILIADOR_API_URL }}/reconcile/run",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RECONCILIADOR_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0004",
+      "name": "Leer excepciones (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.RECONCILIADOR_API_URL }}/exceptions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RECONCILIADOR_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0005",
+      "name": "Excepciones sin avisar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Solo evita avisar dos veces la misma excepción. No decide nada sobre el pago.\nconst state = $getWorkflowStaticData('global');\nstate.notified = state.notified || {};\nconst fresh = ($input.first().json.items || []).filter(e => !state.notified[e.id]);\nfor (const e of fresh) state.notified[e.id] = Date.now();\nconst ids = Object.keys(state.notified);\nif (ids.length > 5000) ids.slice(0, ids.length - 5000).forEach(k => delete state.notified[k]);\nreturn fresh.map(e => ({ json: {\n  ...e,\n  approvable: e.status === 'MANUAL_REVIEW' && e.origin_type === 'api_verified' && e.reconciliation_id != null,\n} }));"
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0006",
+      "name": "Avisar al equipo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "fromEmail": "conciliador@example.com",
+        "toEmail": "operaciones@example.com",
+        "subject": "=[Laboratorio GEPI] {{ $json.message }} (excepción {{ $json.id }})",
+        "emailFormat": "text",
+        "text": "=Prototipo Funcional / Benchmark Interno — Laboratorio GEPI · Datos sintéticos\n\n{{ $json.message }}\n\nMotivo: {{ $json.reason_code }}\nPago: {{ $json.payment_id ?? '-' }} · {{ $json.amount ?? '-' }} {{ $json.currency ?? '' }} · origen {{ $json.origin_type ?? '-' }}\nReferencia: {{ $json.reference ?? '-' }}\nConciliación: {{ $json.reconciliation_id ?? '-' }}\n\n{{ $json.approvable ? 'Para aprobar la propuesta del motor o revertir, abrí el formulario «Aprobar conciliación» (/form/aprobar-conciliacion) con el ID de conciliación ' + $json.reconciliation_id + '.' : 'Esta excepción no se aprueba desde acá: revisala en el detalle del pago.' }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0007",
+      "name": "Aprobar conciliación (formulario)",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "0c6a9a1e-5f3b-4c55-8d8e-7b0c2a4e9f10",
+      "parameters": {
+        "authentication": "basicAuth",
+        "formTitle": "Aprobar conciliación",
+        "formDescription": "Prototipo Funcional / Benchmark Interno — Laboratorio GEPI · Datos sintéticos. Aprobar aplica la propuesta del motor tal como figura en la excepción. Para imputar a otras facturas, usá la API.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "ID de conciliación",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Operador",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Decisión",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Aprobar propuesta"
+                  },
+                  {
+                    "option": "Revertir imputación"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Motivo (para revertir)"
+            }
+          ]
+        },
+        "options": {
+          "path": "aprobar-conciliacion"
+        }
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0008",
+      "name": "¿Aprobar o revertir?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3f0d1c7e-1b2a-4c3d-9e8f-000000000001",
+              "leftValue": "={{ $json['Decisión'] }}",
+              "rightValue": "Aprobar propuesta",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0009",
+      "name": "Aprobar (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RECONCILIADOR_API_URL }}/reconciliations/{{ $json['ID de conciliación'] }}/approve",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RECONCILIADOR_API_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ actor: $json['Operador'] }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "6b1f3a52-0d0a-4a77-9a51-0c3e2f1d0010",
+      "name": "Revertir (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.RECONCILIADOR_API_URL }}/reconciliations/{{ $json['ID de conciliación'] }}/reverse",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.RECONCILIADOR_API_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ actor: $json['Operador'], reason: $json['Motivo (para revertir)'] || 'Sin motivo indicado' }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Cada 5 minutos": {
+      "main": [
+        [
+          {
+            "node": "Conciliar cola (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conciliar cola (API)": {
+      "main": [
+        [
+          {
+            "node": "Leer excepciones (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer excepciones (API)": {
+      "main": [
+        [
+          {
+            "node": "Excepciones sin avisar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Excepciones sin avisar": {
+      "main": [
+        [
+          {
+            "node": "Avisar al equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aprobar conciliación (formulario)": {
+      "main": [
+        [
+          {
+            "node": "¿Aprobar o revertir?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aprobar o revertir?": {
+      "main": [
+        [
+          {
+            "node": "Aprobar (API)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revertir (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar ahora": {
+      "main": [
+        [
+          {
+            "node": "Conciliar cola (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

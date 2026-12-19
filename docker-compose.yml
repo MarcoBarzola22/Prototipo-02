@@ -1,0 +1,115 @@
+# Prototipo Funcional / Benchmark Interno — Laboratorio GEPI · Datos sintéticos
+# Puertos publicados solo en 127.0.0.1. Postgres y el broker de runners no se publican.
+
+services:
+  postgres:
+    image: postgres:17.12-alpine3.25
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?definilo en .env}
+      APP_DB_NAME: ${APP_DB_NAME:-conciliador}
+      APP_DB_USER: ${APP_DB_USER:-conciliador}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?definilo en .env}
+      N8N_DB_NAME: ${N8N_DB_NAME:-n8n}
+      N8N_DB_USER: ${N8N_DB_USER:-n8n}
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD:?definilo en .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  reconciliador-api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${APP_DB_USER:-conciliador}:${APP_DB_PASSWORD}@postgres:5432/${APP_DB_NAME:-conciliador}
+      WEBHOOK_HMAC_SECRET: ${WEBHOOK_HMAC_SECRET:?definilo en .env}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?definilo en .env}
+      TOLERANCE_ARS: ${TOLERANCE_ARS:-0.99}
+      TOLERANCE_USD: ${TOLERANCE_USD:-0.00}
+      MAX_OPEN_INVOICES: ${MAX_OPEN_INVOICES:-15}
+      AUTO_MATCH_MIN_SCORE: ${AUTO_MATCH_MIN_SCORE:-70}
+      OCR_MIN_CONFIDENCE: ${OCR_MIN_CONFIDENCE:-0.80}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  n8n:
+    image: n8nio/n8n:2.50.16
+    restart: unless-stopped
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: ${N8N_DB_NAME:-n8n}
+      DB_POSTGRESDB_USER: ${N8N_DB_USER:-n8n}
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?definilo en .env}
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_BROKER_LISTEN_ADDRESS: 0.0.0.0
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN:?definilo en .env}
+      N8N_SECURE_COOKIE: "false" # solo local por HTTP; en VPS va detrás de Caddy con HTTPS
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      GENERIC_TIMEZONE: ${TZ:-America/Argentina/Buenos_Aires}
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
+      RECONCILIADOR_API_URL: http://reconciliador-api:8000
+      RECONCILIADOR_API_TOKEN: ${INTERNAL_API_TOKEN}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false" # los workflows leen URL y token de la API con $env
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8ndata:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+
+  n8n-runners:
+    image: n8nio/runners:2.50.16-d99541e
+    restart: unless-stopped
+    environment:
+      N8N_RUNNERS_TASK_BROKER_URI: http://n8n:5679
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN}
+    depends_on:
+      n8n:
+        condition: service_healthy
+
+  # Solo corre con: docker compose --profile test run --rm tests
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+      target: test
+    environment:
+      DATABASE_URL: postgresql://${APP_DB_USER:-conciliador}:${APP_DB_PASSWORD}@postgres:5432/${APP_DB_NAME:-conciliador}
+      WEBHOOK_HMAC_SECRET: ${WEBHOOK_HMAC_SECRET}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      API_URL: http://reconciliador-api:8000
+      TZ: ${TZ:-America/Argentina/Buenos_Aires}
+    depends_on:
+      reconciliador-api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  n8ndata:

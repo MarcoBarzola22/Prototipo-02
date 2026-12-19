@@ -1,0 +1,13 @@
+#!/bin/sh
+# Corre una sola vez, al crear el volumen. Una base y un usuario sin superusuario por servicio.
+set -eu
+
+psql -v ON_ERROR_STOP=1 --username postgres --dbname postgres <<EOSQL
+CREATE USER "$APP_DB_USER" WITH PASSWORD '$APP_DB_PASSWORD';
+CREATE DATABASE "$APP_DB_NAME" OWNER "$APP_DB_USER";
+REVOKE ALL ON DATABASE "$APP_DB_NAME" FROM PUBLIC;
+
+CREATE USER "$N8N_DB_USER" WITH PASSWORD '$N8N_DB_PASSWORD';
+CREATE DATABASE "$N8N_DB_NAME" OWNER "$N8N_DB_USER";
+REVOKE ALL ON DATABASE "$N8N_DB_NAME" FROM PUBLIC;
+EOSQL

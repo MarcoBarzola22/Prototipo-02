@@ -1,0 +1,4 @@
+customer_cuit,customer_name,invoice_number,reference,issue_date,due_date,amount,currency
+30-11111111-8,Distribuidora Sintética SA,CSV-{run}-0001,CSV-REF-{run}-1,2026-12-01,2026-12-31,15000.00,ARS
+30-11111111-8,Distribuidora Sintética SA,CSV-{run}-0002,,2026-12-05,,820.50,ARS
+33-22222222-8,Importadora Ficticia SRL,CSV-{run}-0003,CSV-REF-{run}-3,2026-12-10,2027-01-10,1200.00,USD

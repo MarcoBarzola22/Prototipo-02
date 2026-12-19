@@ -1,0 +1,36 @@
+{
+  "id": "GepiErrHandler01",
+  "name": "Error Workflow (Laboratorio GEPI · Datos sintéticos)",
+  "active": false,
+  "settings": {"executionOrder": "v1", "timezone": "America/Argentina/Buenos_Aires"},
+  "pinData": {},
+  "tags": [],
+  "nodes": [
+    {
+      "id": "9d2e4b63-1e1b-4b88-8b62-1d4f3a2e0001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {}
+    },
+    {
+      "id": "9d2e4b63-1e1b-4b88-8b62-1d4f3a2e0002",
+      "name": "Avisar falla",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [220, 0],
+      "parameters": {
+        "fromEmail": "conciliador@example.com",
+        "toEmail": "operaciones@example.com",
+        "subject": "=[Laboratorio GEPI] Falló «{{ $json.workflow.name }}»",
+        "emailFormat": "text",
+        "text": "=Prototipo Funcional / Benchmark Interno — Laboratorio GEPI · Datos sintéticos\n\nFalló el workflow «{{ $json.workflow.name }}».\nNodo: {{ $json.execution?.lastNodeExecuted ?? '-' }}\nError: {{ $json.execution?.error?.message ?? $json.trigger?.error?.message ?? '-' }}\nEjecución: {{ $json.execution?.url ?? '-' }}\n\nLa conciliación vive en la API: si falló un job, queda en la cola con reintentos y, agotados, en la DLQ (job_queue.dead_at).",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {"main": [[{"node": "Avisar falla", "type": "main", "index": 0}]]}
+  }
+}

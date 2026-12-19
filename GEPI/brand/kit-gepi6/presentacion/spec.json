@@ -1,0 +1,30 @@
+{
+  "brand": "GEPI",
+  "tagline": "Software · Infraestructura",
+  "brief": "Identidad para GEPI, una empresa de software con carácter de infraestructura y ciberseguridad: sólida, precisa y confiable. Versión completa, con el descriptor SOFTWARE.",
+  "adjectives": ["sólido","preciso","técnico","confiable"],
+  "criteria": "Éxito: reconocible a 16 px, funciona en una sola tinta (#141413), se lee como infraestructura/ciberseguridad y es distinta de los escudos y candados habituales.",
+  "industry": "software",
+  "nav": ["Producto","Seguridad","Contacto"],
+  "brand_color": "#141413",
+  "greyscale": false,
+  "final": true,
+  "designer": "GEPI",
+  "round": 1,
+  "concepts": [
+    {
+      "name": "GEPI · G Arquitectura",
+      "symbol": "../svg/gepi-simbolo.svg",
+      "lockup": "../svg/gepi-horizontal.svg",
+      "avatar": "../svg/gepi-simbolo-square.svg",
+      "idea": "Un polígono irregular con la G tallada en espacio negativo: una llave de acceso con un remate diagonal que cierra la forma.",
+      "rationale": [
+        "Hexágono asimétrico: estructura e infraestructura sin recurrir al escudo ni al candado",
+        "Cortes afilados y un remate diagonal a la derecha: precisión y acceso controlado",
+        "La G es el isotipo y a la vez la primera letra del nombre: EPI sigue en el mismo lenguaje cuadrado",
+        "Una sola tinta #141413 sobre blanco; también en reverso"
+      ]
+    }
+  ],
+  "recommendation": "Un solo color, geometría real y una G que es isotipo y letra: sobria, memorable y lista para escalar a iconos, favicon y papelería."
+}
