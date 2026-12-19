@@ -18,7 +18,9 @@ from app.settings import AR_TZ, OCR_LANG
 # shortcut: lista corta de editores conocidos en metadatos; sumar los que aparezcan en casos reales.
 EDITOR_MARKERS = ("photoshop", "gimp", "canva", "ilovepdf", "smallpdf", "sejda", "pdfescape", "paint")
 
-_NUM = r"(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)"  # formato argentino: 1.234.567,89
+# Formato argentino: 1.234.567,89. El número tiene que estar completo: si sigue pegado a más dígitos
+# ("670,488,14": el OCR confundió el punto de miles con la coma) es ambiguo y no se toma (va a revisión).
+_NUM = r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)(?![.,]?\d)"
 _AMOUNT = re.compile(r"(?:importe|monto|total)\b[^\n\d]*?(US\$|U\$S|USD|ARS|\$)?\s*" + _NUM, re.I)
 _CUIT = re.compile(r"\b(\d{2})[-\s]?(\d{8})[-\s]?(\d)\b")
 _CBU = re.compile(r"\b(\d{22})\b")

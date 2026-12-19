@@ -1,3 +1,80 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Conciliador · Laboratorio GEPI</title></head>
-<body><p>Prototipo Funcional / Benchmark Interno — Laboratorio GEPI · Datos sintéticos</p></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conciliador automático · Laboratorio GEPI</title>
+  <meta name="theme-color" content="#141413">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <p class="lab" role="note">Prototipo Funcional / Benchmark Interno — Laboratorio GEPI · Datos sintéticos</p>
+
+  <div class="shell">
+    <nav class="rail" aria-label="Vistas">
+      <a class="brand" href="#/pagos"><img src="logo-gepi-white.svg" alt="GEPI" width="150" height="67"></a>
+      <p class="product">Conciliador automático de transferencias</p>
+      <ul class="views">
+        <li><a href="#/resumen" data-view="resumen">Resumen</a></li>
+        <li><a href="#/pagos" data-view="pagos">Pagos <span class="count" data-count="pagos"></span></a></li>
+        <li><a href="#/excepciones" data-view="excepciones">Excepciones <span class="count" data-count="excepciones"></span></a></li>
+        <li><a href="#/facturas" data-view="facturas">Facturas abiertas <span class="count" data-count="facturas"></span></a></li>
+      </ul>
+      <div class="operator">
+        <label for="operator">Operador</label>
+        <input id="operator" name="operator" autocomplete="name" maxlength="120">
+        <button type="button" class="link" id="logout">Cambiar token</button>
+      </div>
+    </nav>
+
+    <main class="work" id="work">
+      <ol class="acts" aria-label="Recorrido de la demo">
+        <li class="act" data-act="1">
+          <span class="act-n">1</span>
+          <div>
+            <h2>Llegan los pagos</h2>
+            <p data-act-note="1">Webhooks firmados y comprobantes sintéticos.</p>
+            <button type="button" class="btn" id="scenario">Generar escenario</button>
+          </div>
+        </li>
+        <li class="act" data-act="2">
+          <span class="act-n">2</span>
+          <div>
+            <h2>El motor decide</h2>
+            <p data-act-note="2">7 reglas en orden fijo, sin IA.</p>
+            <button type="button" class="btn" id="reconcile">Conciliar ahora</button>
+          </div>
+        </li>
+        <li class="act" data-act="3">
+          <span class="act-n">3</span>
+          <div>
+            <h2>Una persona revisa</h2>
+            <p data-act-note="3">Lo dudoso llega a una persona.</p>
+            <a class="btn" href="#/excepciones">Revisar excepciones</a>
+          </div>
+        </li>
+      </ol>
+
+      <section class="view" id="view" aria-live="polite"></section>
+    </main>
+
+    <aside class="file" id="file" aria-label="Expediente del pago" tabindex="-1"></aside>
+  </div>
+
+  <section class="gate" id="gate" hidden>
+    <form class="gate-card" id="gate-form">
+      <img src="logo-gepi-white.svg" alt="GEPI" width="150" height="67">
+      <h1>Conciliador automático de transferencias</h1>
+      <p>Pegá el token interno de la API (<code>INTERNAL_API_TOKEN</code> en <code>.env</code>). Se guarda solo en esta pestaña.</p>
+      <label for="token">Token interno</label>
+      <input id="token" name="token" type="password" autocomplete="off" required>
+      <p class="error" id="gate-error" role="alert"></p>
+      <button class="btn primary" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
+</body>
+</html>

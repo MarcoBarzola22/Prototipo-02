@@ -14,6 +14,9 @@ Reglas obligatorias para cualquier agente o persona que trabaje en este repo. **
 Otros documentos que se leen cuando hacen falta:
 - `docs/qa.md`: cuando toques tests o el golden set, o vayas a cerrar una tarea.
 - `docs/vps.md`: cuando toques el deploy o el proxy.
+- `docs/arquitectura.md`: componentes, flujos, estados y modelo de datos. Actualizalo si cambiás alguno.
+- `docs/guia-de-uso.md`: cómo levantar, usar y probar todo. Si cambiás un comando o un endpoint, corregilo acá.
+- `docs/modulos.md` y `docs/entrega-cliente.md`: límites, módulos a sumar y lo que falta para un cliente. Si agregás un `shortcut:`, sumalo a `modulos.md`.
 
 ## Laboratorio GEPI y datos
 

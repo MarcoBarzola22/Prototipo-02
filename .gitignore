@@ -5,3 +5,9 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# impeccable: capturas y sesiones de trabajo (se versionan solo surfaces/)
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/hook.cache.json

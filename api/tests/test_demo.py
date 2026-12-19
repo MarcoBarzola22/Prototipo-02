@@ -15,6 +15,8 @@ def test_pantalla_de_demo_lleva_la_etiqueta(api):
     r = api.http.get("/demo/")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
     assert LAB_LABEL in r.text
+    for asset in ("demo.js", "demo.css", "logo-gepi-white.svg", "fonts/martian-mono-latin.woff2"):
+        assert api.http.get(f"/demo/{asset}").status_code == 200, asset
 
 
 def test_endpoints_de_lectura(api):

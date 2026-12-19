@@ -143,10 +143,10 @@ def test_comprobante_sin_cliente_no_se_aprueba(api, run):
     assert status == 409 and body["detail"] == "Este pago todavía no se acreditó."
 
 
-@pytest.mark.xfail(strict=True, reason="Límite conocido: con baja resolución Tesseract lee '1.234,00' con confianza 0,86, "
-                                       "por encima del umbral 0,80. El gate de acreditación evita que eso impute dinero.")
-def test_ocr_baja_resolucion_no_deberia_aceptar_un_monto_mal_leido():
+def test_ocr_baja_resolucion_no_acepta_un_monto_mal_leido():
+    """Con baja resolución Tesseract confunde punto y coma con confianza alta (0,86). El parser estricto descarta
+    el monto ambiguo: el comprobante queda sin monto y va a revisión, en vez de aceptar '1.234,00'."""
     fixed = ["Comprobante de transferencia", "Fecha: 18/12/2026 10:30", "Importe: $ 1.234,56",
              "CUIT/CUIL ordenante: 20-11111111-2", "ID COELSA: CO12345678", "Referencia: REF-PRUEBA-1"]
     ex = extract(png(fixed, scale=0.3, blur=1), "image/png")
-    assert ex.confidence < OCR_MIN_CONFIDENCE or ex.fields.get("amount") == Decimal("1234.56")
+    assert ex.confidence < OCR_MIN_CONFIDENCE or ex.fields.get("amount") in (None, Decimal("1234.56"))
